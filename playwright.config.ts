@@ -5,7 +5,9 @@ dotenv.config();
 
 /**
  * Central configuration for UI/Design Validation automation suite.
- * Target: Fractional AI Consultant Landing Page (1440x900 Desktop Viewport).
+ * Target: Fractional AI Consultant Landing Page (1920x1080 Desktop Viewport).
+ * NOTE: 1920px matches the Figma design canvas width, minimising scaling
+ * distortion when comparing Figma API exports against browser screenshots.
  */
 export default defineConfig({
   testDir: './tests',
@@ -32,7 +34,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    viewport: { width: 1440, height: 900 },
+    viewport: { width: 1920, height: 1080 },
     ignoreHTTPSErrors: true,
   },
   projects: [
@@ -40,7 +42,7 @@ export default defineConfig({
       name: 'chromium-desktop',
       use: {
         ...devices['Desktop Chrome'],
-        viewport: { width: 1440, height: 900 },
+        viewport: { width: 1920, height: 1080 },
       },
     },
   ],
