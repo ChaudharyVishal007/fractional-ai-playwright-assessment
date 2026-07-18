@@ -1,0 +1,77 @@
+{
+  "sections": [
+    { "name": "header", "selector": "header.faic-header, header#faic-header" },
+    { "name": "hero", "selector": "section.hero-section, section#banner" },
+    { "name": "why-choose", "selector": "section.why-choose--section, section#why-choose" },
+    { "name": "ai-consultant", "selector": "section.consultant-specialists, section#ai-consultant-help" },
+    { "name": "benefits", "selector": "section.benefits-hiring, section#benefits-hiring" },
+    { "name": "cost-comparison", "selector": "section.cost-comparison, section#cost-comparison" },
+    { "name": "get-started", "selector": "section.get-started, section#get-started" },
+    { "name": "footer", "selector": "footer.faic-footer" }
+  ],
+  "typography": {
+    "h1": {
+      "fontFamily": "Mona Sans",
+      "fontSizePx": 68,
+      "fontWeight": "700",
+      "color": "#FFFFFF"
+    },
+    "h2": {
+      "fontFamily": "Mona Sans",
+      "fontSizePx": 45,
+      "fontWeight": "700",
+      "color": "#0C374A"
+    },
+    "h3": {
+      "fontFamily": "Mona Sans",
+      "fontSizePx": 24,
+      "fontWeight": "600",
+      "color": "#0C374A"
+    },
+    "paragraph": {
+      "fontFamily": "Mona Sans",
+      "fontSizePx": 18,
+      "fontWeight": "400",
+      "color": "#0C374A"
+    },
+    "button": {
+      "fontFamily": "DM Sans",
+      "fontSizePx": 20,
+      "fontWeight": "700",
+      "color": "#0C374A"
+    }
+  },
+  "semanticStructure": {
+    "hero": "h1",
+    "why-choose": "h2",
+    "ai-consultant": "h2",
+    "benefits": "h2",
+    "cost-comparison": "h2",
+    "get-started": "h2"
+  },
+  "components": {
+    "primaryButton": {
+      "selector": "a.faic-btn:not(.faic-btn-white)",
+      "backgroundColor": "#FFD650",
+      "textColor": "#0C374A",
+      "borderRadiusPx": 10
+    },
+    "headerButton": {
+      "selector": "header a.faic-btn-white, header .faic-btn",
+      "backgroundColor": "#FFFFFF",
+      "textColor": "#0C374A",
+      "borderRadiusPx": 10
+    }
+  },
+  "layout": {
+    "sectionVerticalSpacingPx": 80,
+    "contentMaxWidthPx": 1500,
+    "gridColumns": 12
+  },
+  "toleranceRules": {
+    "fontSizePx": 2,
+    "spacingPx": 4,
+    "colorDeltaE": 4,
+    "pixelDiffRatio": 0.25
+  }
+}

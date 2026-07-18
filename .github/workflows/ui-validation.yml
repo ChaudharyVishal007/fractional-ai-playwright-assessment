@@ -1,0 +1,57 @@
+name: UI/Design Validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Restore baseline screenshots cache
+        uses: actions/cache@v4
+        with:
+          path: reports/screenshots/baseline
+          key: baselines-${{ runner.os }}-${{ hashFiles('config/design-tokens.json') }}
+          restore-keys: |
+            baselines-${{ runner.os }}-
+
+      - name: Run UI validation tests (Desktop)
+        run: npx playwright test --project=chromium-desktop
+        env:
+          TARGET_URL: ${{ secrets.TARGET_URL || 'https://qapractical1.sitepreviews.dev/' }}
+          POPUP_USER: ${{ secrets.POPUP_USER || 'iamdev' }}
+          POPUP_PASS: ${{ secrets.POPUP_PASS || 'letmein' }}
+        continue-on-error: true
+
+      - name: Build summary HTML report
+        run: node scripts/build-summary-report.js
+        if: always()
+
+      - name: Upload test artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-report-${{ github.run_number }}
+          retention-days: 14
+          path: |
+            reports/html-report
+            reports/summary-report.html
+            reports/screenshots
+            reports/summary-data.json
+            reports/results.json

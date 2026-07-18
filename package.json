@@ -1,0 +1,35 @@
+{
+  "name": "qa-automation-practical",
+  "version": "1.0.0",
+  "description": "Playwright-based UI/Design validation suite comparing a live site against a Figma reference design",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "playwright test --project=chromium-desktop",
+    "test:all": "playwright test",
+    "test:desktop": "playwright test --project=chromium-desktop",
+    "test:mobile": "playwright test --project=mobile-chrome",
+    "test:visual": "playwright test tests/visual-regression.spec.ts",
+    "test:typography": "playwright test tests/typography.spec.ts",
+    "test:semantic": "playwright test tests/semantic-structure.spec.ts",
+    "test:components": "playwright test tests/components.spec.ts",
+    "test:layout": "playwright test tests/layout.spec.ts",
+    "test:accessibility": "playwright test tests/accessibility.spec.ts",
+    "update-baselines": "playwright test tests/visual-regression.spec.ts --update-snapshots",
+    "report": "playwright show-report reports/html-report",
+    "build-summary-report": "node scripts/build-summary-report.js",
+    "fetch-figma-tokens": "node scripts/fetch-figma-tokens.js",
+    "fetch-figma-images": "node scripts/fetch-figma-images.js"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.7.0",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "dotenv": "^16.4.5",
+    "pixelmatch": "^5.3.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^5.6.0"
+  }
+}
