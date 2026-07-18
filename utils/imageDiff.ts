@@ -70,7 +70,7 @@ export function compareImages(
   const originalBaselineWidth = baseline.width;
   const originalBaselineHeight = baseline.height;
 
-  // Scale baseline width to match actual width (e.g., 1440px) to prevent scaling-induced diffs
+  // Scale baseline width to match actual browser viewport width (1920px) to prevent scaling-induced diffs
   if (baseline.width !== actual.width) {
     baseline = resizeWidth(baseline, actual.width);
   }
@@ -122,7 +122,7 @@ export function compareImages(
     reason: match
       ? undefined
       : `Pixel diff ${(diffRatio * 100).toFixed(2)}% exceeds threshold ${(DIFF_RATIO_THRESHOLD * 100).toFixed(0)}%` +
-        ` (baseline scaled to ${baseline.width}×${baseline.height} vs actual ${actual.width}×${actual.height}, cropped height to ${height}px)`,
+        ` (baseline scaled to ${baseline.width}×${baseline.height} vs actual ${actual.width}×${actual.height}, padded to ${width}×${height})`,  
   };
 }
 
