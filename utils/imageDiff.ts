@@ -21,14 +21,14 @@ export interface DiffResult {
 const DIFF_RATIO_THRESHOLD = designTokens.toleranceRules.pixelDiffRatio || 0.05;
 
 /**
- * Compares a baseline PNG against an actual screenshot PNG using padded
+ * Compares a Figma baseline design PNG against an actual browser screenshot PNG using padded
  * normalization (Math.max). Both images are expanded to the union bounding
  * box on a transparent canvas before pixel comparison so that any content
  * present in one image but absent in the other is highlighted as a diff
  * pixel rather than silently discarded (which is what Math.min/cropping does).
  *
- * On first run (no baseline exists), copies actual → baseline and reports match.
- * Returns pixel-level diff metrics and writes a visual diff image.
+ * If no baseline exists (e.g. fetch-figma-images hasn't been run), initializes baseline
+ * from the browser screenshot as a fallback and warns the user to run the Figma baseline sync.
  *
  * Strategy: Math.max PADDING (not Math.min CROPPING)
  * - Benefit: Layout clipping, overflow bugs, and missing content are
@@ -47,7 +47,7 @@ export function compareImages(
 ): DiffResult {
   fs.mkdirSync(path.dirname(diffOutputPath), { recursive: true });
 
-  // First-run: establish baseline from actual screenshot
+  // Fallback: If no Figma baseline exists, initialize from first capture but flag a warning
   if (!fs.existsSync(baselinePath)) {
     fs.mkdirSync(path.dirname(baselinePath), { recursive: true });
     fs.copyFileSync(actualPath, baselinePath);
@@ -60,7 +60,7 @@ export function compareImages(
       totalPixels: 0,
       diffRatio: 0,
       match: true,
-      notes: 'Baseline initialized from first capture (browser-to-browser).',
+      notes: '⚠️ Baseline missing. Initialized from browser capture. Fetch Figma designs via "npm run fetch-figma-images".',
     };
   }
 
