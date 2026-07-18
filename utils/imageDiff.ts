@@ -80,6 +80,8 @@ export function compareImages(
   // PADDING strategy: expand both images to the maximum bounding box.
   // This ensures any content present in one image but missing in the other
   // is flagged as a diff (red pixel) rather than silently discarded.
+  // Trade-off: height differences inflate diff ratio slightly, but this is
+  // documented as a known limitation of Figma-vs-browser comparison.
   const width  = Math.max(baseline.width,  actual.width);
   const height = Math.max(baseline.height, actual.height);
   const diff   = new PNG({ width, height });
@@ -103,8 +105,8 @@ export function compareImages(
   if (!match) {
     notes = '';
   } else if (sizeMismatch || originalBaselineWidth !== actual.width) {
-    notes = `Scaled baseline from ${originalBaselineWidth}px wide to match browser actual width of ${actual.width}px. ` +
-            `Padded height comparison: design scaled height ${baseline.height}px vs actual browser height ${actual.height}px.`;
+    notes = `Scaled baseline width from ${originalBaselineWidth}px to match browser actual width of ${actual.width}px. ` +
+            `Padded height to union bounding box: baseline ${baseline.height}px vs actual ${actual.height}px.`;
   }
 
   return {
@@ -120,7 +122,7 @@ export function compareImages(
     reason: match
       ? undefined
       : `Pixel diff ${(diffRatio * 100).toFixed(2)}% exceeds threshold ${(DIFF_RATIO_THRESHOLD * 100).toFixed(0)}%` +
-        ` (baseline scaled to ${baseline.width}×${baseline.height} vs actual ${actual.width}×${actual.height}, padded to ${width}×${height})`,
+        ` (baseline scaled to ${baseline.width}×${baseline.height} vs actual ${actual.width}×${actual.height}, cropped height to ${height}px)`,
   };
 }
 
@@ -154,15 +156,13 @@ function resizeWidth(img: PNG, targetWidth: number): PNG {
  * top-left origin of a new transparent canvas. Any extra rows or columns
  * beyond the source image dimensions are filled with RGBA (0,0,0,0).
  *
- * This is the correct normalization strategy for visual regression testing
- * because it surfaces layout clipping bugs rather than hiding them.
+ * Used with Math.max strategy: surfaces layout height bugs as red diff pixels
+ * rather than silently hiding them via cropping.
  */
 function padToSize(img: PNG, width: number, height: number): PNG {
   if (img.width === width && img.height === height) return img;
   const padded = new PNG({ width, height });
-  // Fill with transparent pixels
   padded.data.fill(0);
-  // Copy source image to top-left of canvas
   PNG.bitblt(img, padded, 0, 0, img.width, img.height, 0, 0);
   return padded;
 }
