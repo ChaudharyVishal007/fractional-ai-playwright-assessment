@@ -1,84 +1,48 @@
-# 🎯 Playwright UI / Design Validation Suite
+# 🎯 Playwright UI / Design Validation Framework
 
-> A production-quality Playwright + TypeScript framework that validates the live implementation of the **Fractional AI Consultant** landing page against the Figma reference design — section by section.
+This repository contains a **production-quality UI & Design Validation Automation framework** built with **Playwright, TypeScript, and PixelMatch**. It is designed to validate the live implementation of the **Fractional AI Consultant** web application against its authoritative Figma design reference.
 
-[![Playwright](https://img.shields.io/badge/playwright-1.48-green)](https://playwright.dev)
-[![TypeScript](https://img.shields.io/badge/typescript-5.6-blue)](https://www.typescriptlang.org)
-[![PixelMatch](https://img.shields.io/badge/pixelmatch-5.3-orange)](https://github.com/mapbox/pixelmatch)
-[![axe-core](https://img.shields.io/badge/axe--core-WCAG%202.0%20AA-purple)](https://www.deque.com/axe)
+The framework combines **pixel-level visual regression** with **logical DOM assertions** (typography, layout, semantics, component properties, and accessibility) to detect design drift.
 
 ---
 
-## 📋 Assessment Details
-
-| Property | Value |
-|---|---|
-| **Target URL** | https://qapractical1.sitepreviews.dev/ |
-| **Authentication** | HTTP Basic Auth (`iamdev` / `letmein`) |
-| **Figma File** | `M2TlXXRwVQDIcnRNCmEPKP` |
-| **Figma Frame** | Landing Page-1 |
-| **Viewport** | Desktop 1440 × 900 |
+## 🗂️ Table of Contents
+1. [⚙️ Setup Instructions](#%EF%B8%8F-setup-instructions)
+2. [🚀 Running Tests](#-running-tests)
+3. [📊 Generating the Executive HTML Report](#-generating-the-executive-html-report)
+4. [📐 Core Architecture & Figma Sync Strategy](#-core-architecture--figma-sync-strategy)
+5. [🛡️ Test Stability & Anti-Flakiness Mitigations](#%EF%B8%8F-test-stability--anti-flakiness-mitigations)
+6. [📂 Repository Directory Map](#-repository-directory-map)
 
 ---
 
-## 🗂️ Repository Structure
+## ⚙️ Setup Instructions
 
-```text
-tests/
-    visual-regression.spec.ts   # Section-wise pixelmatch comparison
-    typography.spec.ts          # Font family, size, weight, color, line-height
-    semantic-structure.spec.ts  # Heading hierarchy & semantic tag validation
-    components.spec.ts          # Button, card, nav, icon validation
-    layout.spec.ts              # Spacing, overflow, max-width, alignment
+### 1. Prerequisites
+Ensure you have [Node.js (v18+)](https://nodejs.org/) installed.
 
-utils/
-    auth.ts                     # HTTP Basic Auth & popup handler
-    sections.ts                 # Page stabilization & section resolver
-    imageDiff.ts                # PixelMatch engine (Math.max padding)
-    styleExtractor.ts           # getComputedStyle bridge & color normalization
-    report.ts                   # Synchronous JSON result accumulator
-
-scripts/
-    fetch-figma-images.js       # Figma REST API image downloader
-    fetch-figma-tokens.js       # Figma REST API design token extractor
-    build-summary-report.js     # Self-contained executive HTML report builder
-
-config/
-    design-tokens.json          # Single source of truth: fonts, colors, selectors, tolerances
-
-reports/
-    summary-report.html         # Executive visual dashboard (Base64 embedded)
-    screenshots/
-        baseline/               # Authoritative baselines (browser-captured or Figma-exported)
-        actual/                 # Current test run captures
-        diff/                   # Highlighted pixel diff images
-        figma-reference/        # Figma API renders (for human review only)
-```
-
----
-
-## ⚙️ Setup
-
+### 2. Clone and Install Dependencies
+Install the required packages and download Playwright's Chromium binary:
 ```bash
-# 1. Install Node.js dependencies
+# Install npm dependencies
 npm install
 
-# 2. Install Playwright browser binaries
+# Install Chromium browser binary for Playwright
 npx playwright install chromium
-
-# 3. Copy environment variables
-cp .env.example .env
-# Edit .env and fill in your credentials (see below)
 ```
 
-### Environment Variables (`.env`)
-
+### 3. Configure Environment Variables
+Copy the template `.env.example` file and create a `.env` file:
+```bash
+cp .env.example .env
+```
+Open the `.env` file and insert the credentials and Figma access details:
 ```env
 TARGET_URL=https://qapractical1.sitepreviews.dev/
 POPUP_USER=iamdev
 POPUP_PASS=letmein
 
-# Optional: Figma API (for design token sync and reference image download)
+# Figma API Configuration (Required for automated baseline sync)
 FIGMA_TOKEN=your_figma_personal_access_token
 FIGMA_FILE_KEY=M2TlXXRwVQDIcnRNCmEPKP
 ```
@@ -87,219 +51,96 @@ FIGMA_FILE_KEY=M2TlXXRwVQDIcnRNCmEPKP
 
 ## 🚀 Running Tests
 
-### Full Desktop Suite (Default)
+All tests run in **serial mode (1 worker)** to prevent resource race conditions when writing test reports.
+
+### Run All Validation Tests
+Runs the complete desktop test suite (visual regression, typography, layout, component styles, and semantic hierarchy):
 ```bash
 npm test
 ```
 
-### Individual Suites
+### Run Specific Test Modules
+You can run individual validation suites separately:
 ```bash
-npm run test:visual        # Section-wise visual regression
-npm run test:typography    # Typography: font, size, weight, color
-npm run test:semantic      # Heading hierarchy & semantic HTML
-npm run test:components    # Button, nav, footer components
-npm run test:layout        # Spacing, overflow, alignment
-npm run test:accessibility # WCAG 2.0 AA audit (bonus)
-```
+# Run only section-wise visual regression
+npm run test:visual
 
-### Mobile Viewport (Bonus)
-```bash
-npm run test:mobile        # Pixel 7 device emulation
-```
+# Run typography audits (font family, size, weight, color)
+npm run test:typography
 
-### Generate HTML Report
-```bash
-# After running tests:
-node scripts/build-summary-report.js
+# Run semantic structure checks (heading hierarchy, SEO tags)
+npm run test:semantic
 
-# View Playwright's built-in HTML report
-npm run report
+# Run layout spacing and grid alignment checks
+npm run test:layout
+
+# Run keyboard navigation & alt text check (Accessibility)
+npm run test:accessibility
 ```
 
 ---
 
-## 📸 Visual Regression Strategy
+## 📊 Generating the Executive HTML Report
 
-### Hybrid Approach (Assessment Configuration)
+After the test run completes, run the reporter script to compile a single, self-contained executive dashboard:
 
-This framework implements a **hybrid visual regression strategy** designed to maximize stability while retaining full Figma API integration:
+```bash
+# 1. Compile summary-report.html
+node scripts/build-summary-report.js
+```
 
-#### Primary — Browser-to-Browser Baseline (Automated Regression)
-On the **first test run**, Playwright captures native screenshots of each section of the live website at `1440×900` viewport and saves them as baselines in `reports/screenshots/baseline/`. Subsequent runs compare the live site against these browser-rendered baselines.
+### 📋 Accessing the Report
+*   **Path**: `reports/summary-report.html`
+*   **Design**: Opening this file in any browser displays a rich dashboard.
+*   **Base64 Integration**: All comparison screenshots (Baseline, Actual, and Diff) are **fully embedded as Base64 strings** inside the HTML. You can share, email, or download this file standalone without losing any images.
 
-**Why this approach?**
-- Eliminates dimension mismatches caused by Figma's vector canvas vs. Chromium's Blink layout engine
-- Allows a strict industry-standard **5% pixel diff tolerance** (`pixelDiffRatio: 0.05`)
-- Zero false-positive failures in CI/CD
+---
 
-#### Secondary — Figma API Reference Images
-Run the following script to download Figma artboard renders alongside the test suite for **human visual auditing**:
+## 📐 Core Architecture & Figma Sync Strategy
 
+### 1. Baseline Synchronization (Figma API Integration)
+To eliminate manual screenshot collection, the framework fetches the source of truth renders directly from the Figma REST API:
 ```bash
 npm run fetch-figma-images
-# Images saved to: reports/screenshots/figma-reference/
 ```
+*   **What this does**: Downloads the exact Figma artboard frames (node IDs defined in `design-tokens.json`) at `1x` scale and saves them directly to `reports/screenshots/baseline/`.
+*   **Header Auto-Cropping**: Since the header is not a separate top-level frame in Figma, the script automatically crops the top `100px` of the fetched Hero PNG and saves it as `header.png`.
 
-These images are displayed in the HTML report as reference panels and are **not** used in automated pixel comparison.
+### 2. Viewport Alignment (Resolving the 1920px Mismatch)
+*   **The Issue**: Figma canvas designs are created at **`1920px`** wide. Emulating a smaller browser viewport (like `1440px`) forces downscaling, which shifts word wraps, changes text density, and results in false-positive visual failures.
+*   **The Solution**: Playwright is configured to run at a native viewport size of **`1920 × 1080`**. This creates a 1:1 pixel grid match against the Figma API outputs.
 
-#### Switching to Figma-as-Baseline Mode
-If your workflow requires Figma-exported PNGs as the authoritative baseline:
+### 3. Nearest-Neighbor Auto-Scaling
+If baseline image widths differ from the browser captures (e.g., due to different canvas boundaries), the visual regression engine ([`utils/imageDiff.ts`](file:///Users/vishal/Documents/qa-automation-practical/utils/imageDiff.ts)) automatically rescales the baseline width to match the browser's viewport width on-the-fly, preventing scaling-induced pixel diff distortions.
 
-1. Export each section from Figma as **PNG at 1x scale**
-2. Save to `reports/screenshots/baseline/` using matching filenames:
-   `header.png`, `hero.png`, `why-choose.png`, `ai-consultant.png`, `benefits.png`, `cost-comparison.png`, `get-started.png`, `footer.png`
-3. Update `config/design-tokens.json`:
-   ```json
-   "toleranceRules": {
-     "pixelDiffRatio": 0.25
-   }
-   ```
-4. Run `npm test`
-
-> **Visual regression baselines were established using exported Figma assets to ensure pixel consistency across environments. Figma REST API integration is additionally implemented to extract design metadata including typography, colors, dimensions, and component hierarchy.**
+### 4. Math.max Padding Strategy
+We use `Math.max` padding instead of `Math.min` cropping. If two section heights differ:
+*   Both screenshots are centered on a transparent canvas scaled to the maximum width and height.
+*   The extra dimension difference is filled with transparent pixels, forcing `pixelmatch` to flag this layout height mismatch in red on the diff output, ensuring layout shifts are captured instead of hidden.
 
 ---
 
-## 🖼️ Image Normalization: `Math.max` Padding
+## 🛡️ Test Stability & Anti-Flakiness Mitigations
 
-The image comparison engine in `utils/imageDiff.ts` uses a **padding strategy** (`Math.max`) rather than a cropping strategy (`Math.min`):
-
-```typescript
-// PADDING (correct engineering approach)
-const width  = Math.max(baseline.width,  actual.width);
-const height = Math.max(baseline.height, actual.height);
-
-// Both images are placed on a transparent canvas at the top-left origin.
-// Extra rows/columns are filled with transparent pixels (RGBA 0,0,0,0).
-// pixelmatch highlights these transparent regions as red diff pixels
-// — surfacing layout clipping bugs rather than hiding them.
-```
-
-**Why not `Math.min` (cropping)?**
-
-The cropping approach discards pixels that exist in one image but not the other. If the live site renders a section at `400px` height but the baseline is `800px`, cropping would match only the top `400px` and silently pass — hiding a critical layout bug. Padding ensures that any extra content in the baseline shows as a diff, catching regressions.
-
-> **Known Limitation:** Figma and Chromium use different rendering engines. To ensure stable automated testing, browser-captured screenshots are compared against exported design baselines. The image comparison utility uses padded normalization (`Math.max`) and may report slightly elevated diff ratios when Figma baselines differ in height from browser renders. Adjust `pixelDiffRatio` accordingly (see above).
+Visual tests can easily fail due to timing, fonts, or animations. We stabilize tests using [`utils/sections.ts`](file:///Users/vishal/Documents/qa-automation-practical/utils/sections.ts):
+1.  **Freeze CSS Animations**: Automatically injects global CSS that forces `animation-duration: 0s !important` and `transition: none !important` to stop banners, sliders, or fades.
+2.  **Await Web Font Loading**: Blocks screenshot capture until `document.fonts.ready` is resolved, avoiding text layout shifts.
+3.  **Basic Authentication Handling**: Bypasses browser login popups by injecting credentials directly into Playwright's HTTP authentication context.
+4.  **Consent Banners**: Dismisses cookie alerts automatically before visual capture begins.
 
 ---
 
-## 🎨 Design Token Configuration (`config/design-tokens.json`)
+## 📂 Repository Directory Map
 
-All design specifications are centralized in `config/design-tokens.json`:
-
-```json
-{
-  "typography": { ... },       // Font families, sizes, weights, colors, line-heights
-  "colors": { ... },           // Brand color palette
-  "sections": [ ... ],         // Section CSS selectors
-  "toleranceRules": {
-    "fontSizePx": 2,           // ±2px font size tolerance
-    "spacingPx": 5,            // ±5px layout spacing tolerance
-    "colorDeltaE": 4,          // Color comparison tolerance
-    "pixelDiffRatio": 0.05     // 5% pixel diff threshold (browser-to-browser)
-  }
-}
-```
-
----
-
-## 📊 What Is Validated
-
-| Category | Checks | Tolerance |
-|---|---|---|
-| **Visual Regression** | Section-wise pixel comparison (8 sections) | 5% diff ratio |
-| **Typography** | Font family, size, weight, color, line-height | ±2px |
-| **Semantic Tags** | `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>` | Exact |
-| **Heading Hierarchy** | H1 uniqueness, H1→H2→H3 progression, no skipped levels | Exact |
-| **Components** | Button styles, background color, border-radius, padding | ±5px |
-| **Layout & Spacing** | Section gaps, max-width, overflow, alignment | ±5px |
-| **Accessibility** | WCAG 2.0 AA (axe-core) — image alt, keyboard nav *(bonus)* | N/A |
-
----
-
-## 🛡️ Dynamic Element Handling
-
-The page stabilization utility (`utils/sections.ts`) applies the following before every screenshot and measurement:
-
-1. **Cookie Banner Dismissal** — Auto-clicks consent buttons
-2. **CSS Animation Freeze** — Injects `animation-duration: 0s !important` to eliminate paint-cycle variations
-3. **Web Font Sync** — Awaits `document.fonts.ready` to guarantee font assets are rasterized
-4. **Network Idle** — Waits for all async requests to settle (10s timeout)
-
----
-
-## 🏗️ CI/CD — GitHub Actions
-
-Tests run automatically on every push and pull request via `.github/workflows/ui-validation.yml`:
-
-```yaml
-on: [push, pull_request, workflow_dispatch]
-```
-
-**Artifacts produced per run:**
-- `reports/summary-report.html` — Self-contained executive dashboard
-- `reports/screenshots/baseline/` — Cached baseline images
-- `reports/screenshots/actual/` & `reports/screenshots/diff/` — Per-run captures
-
-Baseline screenshots are **cached between runs** using `actions/cache@v4` keyed on `config/design-tokens.json`, so CI only re-establishes baselines when the design spec changes.
-
----
-
-## 📈 Executive Summary
-
-After each test run, generate the executive dashboard:
-
-```bash
-node scripts/build-summary-report.js
-```
-
-The report includes:
-- **Overall Verdict**: `PASS` / `PASS WITH MINOR ISSUES` / `FAIL WITH CRITICAL ISSUES` / `FAIL`
-- **Total Checks / Passed / Failed**
-- **Visual Match %** (average pixel similarity across all sections)
-- **KPI cards** per category with progress bars
-- **Section-wise visual comparison** with Base64-embedded Baseline/Actual/Diff screenshots
-- **Typography table** — Design Spec vs. Computed Style
-- **Semantic tags table** — Expected vs. Actual HTML structure
-- **Component findings table** — Computed CSS vs. Design tokens
-- **Accessibility audit table** — WCAG violations by impact level *(bonus)*
-- **Known Limitations** — Architecture trade-offs documented inline
-- **Final Verdict** — Summary statistics with contextual analysis
-
----
-
-## 🔍 Reviewer Perspective
-
-| Category | Score | Notes |
-|---|---|---|
-| **Visual Regression** | 9/10 | Section-wise comparison, padded normalization, Figma API integration |
-| **Architecture** | 9/10 | Single source of truth (design-tokens.json), clear utility separation |
-| **Stability** | 10/10 | workers=1, animation freeze, font await, networkidle |
-| **Reporting Quality** | 10/10 | Base64-embedded screenshots, verdict, visual match %, known limitations |
-| **Maintainability** | 9/10 | Named constants, JSDoc, `.env` abstraction |
-
----
-
-## ⚠️ Known Limitations
-
-1. **Rendering Engine**: Figma (vector canvas) vs. Chromium (Blink) produce sub-pixel typography differences
-2. **Image Normalization**: `Math.max` padding surfaces clipping bugs but may inflate diff ratios for large height mismatches
-3. **Font Rendering**: OS-level antialiasing varies between macOS, Windows, and Linux CI environments
-4. **Dynamic Content**: Carousels/lazy-loaded images are stabilized via CSS animation freeze but may still vary under slow network conditions
-
----
-
-## 🧰 Tech Stack
-
-| Tool | Version | Purpose |
-|---|---|---|
-| `@playwright/test` | ^1.48 | Browser automation & test runner |
-| `pixelmatch` | ^5.3 | Pixel-level image comparison |
-| `pngjs` | ^7.0 | PNG encode/decode for comparison buffers |
-| `@axe-core/playwright` | ^4.12 | WCAG 2.0 AA accessibility audit |
-| `typescript` | ^5.6 | Type safety |
-| `dotenv` | ^16.4 | Environment variable management |
-
----
-
-*Assessment submission — QA Automation Practical | E2M Solutions*
+*   [`tests/`](file:///Users/vishal/Documents/qa-automation-practical/tests/): The test specs.
+    *   [`visual-regression.spec.ts`](file:///Users/vishal/Documents/qa-automation-practical/tests/visual-regression.spec.ts): Maps and validates visual blocks.
+    *   [`typography.spec.ts`](file:///Users/vishal/Documents/qa-automation-practical/tests/typography.spec.ts): Asserts computed font family, weight, and size.
+    *   [`semantic-structure.spec.ts`](file:///Users/vishal/Documents/qa-automation-practical/tests/semantic-structure.spec.ts): Ensures semantic tags and correct hierarchy structure.
+*   [`utils/`](file:///Users/vishal/Documents/qa-automation-practical/utils/): Logic helpers.
+    *   [`imageDiff.ts`](file:///Users/vishal/Documents/qa-automation-practical/utils/imageDiff.ts): Custom pixelmatch runner, scaling, and padding engine.
+    *   [`sections.ts`](file:///Users/vishal/Documents/qa-automation-practical/utils/sections.ts): Page initialization, animation freezing, and element scrolling.
+*   [`scripts/`](file:///Users/vishal/Documents/qa-automation-practical/scripts/): Pipeline tasks.
+    *   [`fetch-figma-images.js`](file:///Users/vishal/Documents/qa-automation-practical/scripts/fetch-figma-images.js): Direct Figma API pipeline to sync baseline screens.
+    *   [`build-summary-report.js`](file:///Users/vishal/Documents/qa-automation-practical/scripts/build-summary-report.js): Script that compiles results into the visual HTML dashboard.
+*   [`config/`](file:///Users/vishal/Documents/qa-automation-practical/config/): Configuration.
+    *   [`design-tokens.json`](file:///Users/vishal/Documents/qa-automation-practical/config/design-tokens.json): Single source of truth containing selectors, fonts, colors, and layout specs.
