@@ -2,6 +2,7 @@ require('dotenv').config();
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const { PNG } = require('pngjs');
 
 const TOKEN = process.env.FIGMA_TOKEN;
 const FILE_KEY = process.env.FIGMA_FILE_KEY;
@@ -55,14 +56,14 @@ function downloadFile(fileUrl, destPath) {
         }
 
         const images = json.images || {};
-        // Save to figma-reference/ (NOT baseline/) — baselines are browser-captured
-        const referenceDir = path.join(__dirname, '..', 'reports', 'screenshots', 'figma-reference');
-        fs.mkdirSync(referenceDir, { recursive: true });
+        // Save directly to baseline/
+        const destDir = path.join(__dirname, '..', 'reports', 'screenshots', 'baseline');
+        fs.mkdirSync(destDir, { recursive: true });
 
         for (const s of SECTION_NODES) {
           const imgUrl = images[s.id];
           if (imgUrl) {
-            const destPath = path.join(referenceDir, `${s.name}.png`);
+            const destPath = path.join(destDir, `${s.name}.png`);
             console.log(`Downloading Figma render for "${s.name}" (ID: ${s.id})...`);
             await downloadFile(imgUrl, destPath);
             console.log(`  Saved to ${destPath}`);
@@ -71,12 +72,31 @@ function downloadFile(fileUrl, destPath) {
           }
         }
 
+        // Crop header from hero.png
+        const heroPath = path.join(destDir, 'hero.png');
+        const headerPath = path.join(destDir, 'header.png');
+        if (fs.existsSync(heroPath)) {
+          console.log('  ✂️ Cropping header from hero.png...');
+          try {
+            const heroBuf = fs.readFileSync(heroPath);
+            const heroPng = PNG.sync.read(heroBuf);
+
+            // Crop top 100px from the hero PNG to represent the header
+            const headerHeight = 100;
+            const headerPng = new PNG({ width: heroPng.width, height: headerHeight });
+
+            // Copy pixels from hero to header
+            PNG.bitblt(heroPng, headerPng, 0, 0, heroPng.width, headerHeight, 0, 0);
+
+            fs.writeFileSync(headerPath, PNG.sync.write(headerPng));
+            console.log(`  ✅ Successfully created header.png (${heroPng.width}x${headerHeight}px)`);
+          } catch (err) {
+            console.error('  ❌ Error cropping header:', err);
+          }
+        }
+
         console.log('');
-        console.log('✅ Figma reference images saved to reports/screenshots/figma-reference/');
-        console.log('');
-        console.log('NOTE: These are for visual reference only. Automated visual regression');
-        console.log('uses browser-captured baselines (reports/screenshots/baseline/) which are');
-        console.log('established on the first test run. This ensures dimension-matched comparison.');
+        console.log('✅ Figma design baselines saved directly to reports/screenshots/baseline/');
       } catch (err) {
         console.error('❌ Error processing Figma API response:', err.message);
         process.exit(1);

@@ -3,7 +3,7 @@
     {
       "section": "header",
       "match": false,
-      "diffRatio": 48.87,
+      "diffRatio": 48.28,
       "notes": "Within tolerance",
       "baseline": "reports/screenshots/baseline/header.png",
       "actual": "reports/screenshots/actual/header.png",
@@ -12,7 +12,7 @@
     {
       "section": "hero",
       "match": false,
-      "diffRatio": 34.37,
+      "diffRatio": 33.43,
       "notes": "Within tolerance",
       "baseline": "reports/screenshots/baseline/hero.png",
       "actual": "reports/screenshots/actual/hero.png",
@@ -21,7 +21,7 @@
     {
       "section": "why-choose",
       "match": true,
-      "diffRatio": 10.78,
+      "diffRatio": 10.53,
       "notes": "Scaled baseline from 1640px wide to match browser actual width of 1440px. Padded height comparison: design scaled height 601px vs actual browser height 861px.",
       "baseline": "reports/screenshots/baseline/why-choose.png",
       "actual": "reports/screenshots/actual/why-choose.png",
@@ -30,7 +30,7 @@
     {
       "section": "ai-consultant",
       "match": true,
-      "diffRatio": 14.55,
+      "diffRatio": 14.45,
       "notes": "Scaled baseline from 1820px wide to match browser actual width of 1380px. Padded height comparison: design scaled height 801px vs actual browser height 1057px.",
       "baseline": "reports/screenshots/baseline/ai-consultant.png",
       "actual": "reports/screenshots/actual/ai-consultant.png",
@@ -39,8 +39,8 @@
     {
       "section": "benefits",
       "match": true,
-      "diffRatio": 9.52,
-      "notes": "Scaled baseline from 1920px wide to match browser actual width of 1440px. Padded height comparison: design scaled height 1355px vs actual browser height 1061px.",
+      "diffRatio": 11.44,
+      "notes": "Scaled baseline from 2476px wide to match browser actual width of 1440px. Padded height comparison: design scaled height 1051px vs actual browser height 1061px.",
       "baseline": "reports/screenshots/baseline/benefits.png",
       "actual": "reports/screenshots/actual/benefits.png",
       "diff": "reports/screenshots/diff/benefits.png"
@@ -48,7 +48,7 @@
     {
       "section": "cost-comparison",
       "match": false,
-      "diffRatio": 45.04,
+      "diffRatio": 44.94,
       "notes": "Within tolerance",
       "baseline": "reports/screenshots/baseline/cost-comparison.png",
       "actual": "reports/screenshots/actual/cost-comparison.png",
@@ -57,7 +57,7 @@
     {
       "section": "get-started",
       "match": false,
-      "diffRatio": 47.02,
+      "diffRatio": 47.39,
       "notes": "Within tolerance",
       "baseline": "reports/screenshots/baseline/get-started.png",
       "actual": "reports/screenshots/actual/get-started.png",
@@ -66,7 +66,7 @@
     {
       "section": "footer",
       "match": true,
-      "diffRatio": 4.36,
+      "diffRatio": 4.35,
       "notes": "Scaled baseline from 1920px wide to match browser actual width of 1440px. Padded height comparison: design scaled height 204px vs actual browser height 428px.",
       "baseline": "reports/screenshots/baseline/footer.png",
       "actual": "reports/screenshots/actual/footer.png",
