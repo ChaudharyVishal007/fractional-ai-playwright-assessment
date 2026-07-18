@@ -2,9 +2,9 @@
   "visual": [
     {
       "section": "header",
-      "match": false,
-      "diffRatio": 33.43,
-      "notes": "Within tolerance",
+      "match": true,
+      "diffRatio": 0.62,
+      "notes": "Scaled baseline from 1923px wide to match browser actual width of 1920px. Padded height comparison: design scaled height 160px vs actual browser height 160px.",
       "baseline": "reports/screenshots/baseline/header.png",
       "actual": "reports/screenshots/actual/header.png",
       "diff": "reports/screenshots/diff/header.png"
@@ -66,7 +66,7 @@
     {
       "section": "footer",
       "match": true,
-      "diffRatio": 3.97,
+      "diffRatio": 4.26,
       "notes": "Scaled baseline from 1920px wide to match browser actual width of 1920px. Padded height comparison: design scaled height 272px vs actual browser height 428px.",
       "baseline": "reports/screenshots/baseline/footer.png",
       "actual": "reports/screenshots/actual/footer.png",

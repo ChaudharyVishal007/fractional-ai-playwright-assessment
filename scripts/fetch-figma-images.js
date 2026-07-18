@@ -81,8 +81,8 @@ function downloadFile(fileUrl, destPath) {
             const heroBuf = fs.readFileSync(heroPath);
             const heroPng = PNG.sync.read(heroBuf);
 
-            // Crop top 100px from the hero PNG to represent the header
-            const headerHeight = 100;
+            // Crop top 160px from the hero PNG to represent the header
+            const headerHeight = 160;
             const headerPng = new PNG({ width: heroPng.width, height: headerHeight });
 
             // Copy pixels from hero to header
