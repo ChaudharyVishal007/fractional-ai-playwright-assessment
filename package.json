@@ -19,7 +19,8 @@
     "report": "playwright show-report reports/html-report",
     "build-summary-report": "node scripts/build-summary-report.js",
     "fetch-figma-tokens": "node scripts/fetch-figma-tokens.js",
-    "fetch-figma-images": "node scripts/fetch-figma-images.js"
+    "fetch-figma-images": "node scripts/fetch-figma-images.js",
+    "capture-browser-baselines": "node scripts/capture-browser-baselines.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",

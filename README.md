@@ -96,15 +96,25 @@ node scripts/build-summary-report.js
 
 ---
 
-## 📐 Core Architecture & Figma Sync Strategy
+## 📐 Core Architecture & Dual Baseline Capture Strategies
 
-### 1. Baseline Synchronization (Figma API Integration)
-To eliminate manual screenshot collection, the framework fetches the source of truth renders directly from the Figma REST API:
+The framework supports **two complementary baseline capture methods**:
+
+### Option A — Automated Figma API Baseline Sync (Primary Design Source of Truth)
+To extract the design source of truth directly from Figma:
 ```bash
 npm run fetch-figma-images
 ```
-*   **What this does**: Downloads the exact Figma artboard frames (node IDs defined in `design-tokens.json`) at `1x` scale and saves them directly to `reports/screenshots/baseline/`.
-*   **Header Auto-Cropping**: Since the header is not a separate top-level frame in Figma, the script automatically crops the top `100px` of the fetched Hero PNG and saves it as `header.png`.
+* **What this does**: Calls the Figma REST API (`api.figma.com/v1/images`), downloads the exact Figma artboard frames (defined by node IDs in `config/design-tokens.json`), and saves them to `reports/screenshots/baseline/`.
+* **Header Auto-Cropping**: Since the header is part of the Hero frame in Figma, the script automatically crops the top `160px` of the Hero PNG to produce `header.png`.
+
+### Option B — Native Browser Screenshot Baselines at 1440×900
+To capture native Playwright screenshots of each section on the live site at `1440×900` viewport:
+```bash
+npm run capture-browser-baselines
+```
+* **What this does**: Opens Playwright Chromium at `1440×900` viewport, handles Basic Auth, freezes CSS animations, scrolls through each section, and saves the live browser screenshots directly as baseline PNGs in `reports/screenshots/baseline/`.
+* **Stitching Logic**: Combines `section.get-started` and `section.hire-ai` vertically into a single `get-started.png` baseline image to ensure the bottom "Hire an AI Consultant Today!" banner is captured.
 
 ### 2. Viewport Alignment (Resolving the 1920px Mismatch)
 *   **The Issue**: Figma canvas designs are created at **`1920px`** wide. Emulating a smaller browser viewport (like `1440px`) forces downscaling, which shifts word wraps, changes text density, and results in false-positive visual failures.
@@ -141,6 +151,7 @@ Visual tests can easily fail due to timing, fonts, or animations. We stabilize t
     *   [`sections.ts`](file:///Users/vishal/Documents/qa-automation-practical/utils/sections.ts): Page initialization, animation freezing, and element scrolling.
 *   [`scripts/`](file:///Users/vishal/Documents/qa-automation-practical/scripts/): Pipeline tasks.
     *   [`fetch-figma-images.js`](file:///Users/vishal/Documents/qa-automation-practical/scripts/fetch-figma-images.js): Direct Figma API pipeline to sync baseline screens.
+    *   [`capture-browser-baselines.js`](file:///Users/vishal/Documents/qa-automation-practical/scripts/capture-browser-baselines.js): Captures 1440×900 native browser section screenshots as baselines.
     *   [`build-summary-report.js`](file:///Users/vishal/Documents/qa-automation-practical/scripts/build-summary-report.js): Script that compiles results into the visual HTML dashboard.
 *   [`config/`](file:///Users/vishal/Documents/qa-automation-practical/config/): Configuration.
     *   [`design-tokens.json`](file:///Users/vishal/Documents/qa-automation-practical/config/design-tokens.json): Single source of truth containing selectors, fonts, colors, and layout specs.
