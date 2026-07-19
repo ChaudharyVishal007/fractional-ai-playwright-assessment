@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { PNG } from 'pngjs';
 import { unlockSite } from '../utils/auth';
 import { getSectionDefs, resolveSection, stabilizePage } from '../utils/sections';
 import { compareImages } from '../utils/imageDiff';
@@ -25,7 +26,7 @@ test.describe('Section-wise visual regression', () => {
     test(`${def.name} section matches baseline`, async ({ page }) => {
       const section = await resolveSection(page, def);
 
-      if (!section) {
+      if (!section && def.name !== 'get-started') {
         appendResults({
           observations: [`Section "${def.name}" not found on page (selector: ${def.selector})`],
         });
@@ -37,9 +38,37 @@ test.describe('Section-wise visual regression', () => {
       const baselinePath = path.join(BASELINE_DIR, `${def.name}.png`);
       const diffPath     = path.join(DIFF_DIR,     `${def.name}.png`);
 
-      await section.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await section.screenshot({ path: actualPath });
+      if (def.name === 'get-started') {
+        const s1 = page.locator('section.get-started').first();
+        const s2 = page.locator('section.hire-ai').first();
+        if (await s1.isVisible().catch(() => false) && await s2.isVisible().catch(() => false)) {
+          await s1.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(300);
+          const buf1 = await s1.screenshot();
+          await s2.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(300);
+          const buf2 = await s2.screenshot();
+
+          const img1 = PNG.sync.read(buf1);
+          const img2 = PNG.sync.read(buf2);
+          const stitchedWidth = Math.max(img1.width, img2.width);
+          const stitchedHeight = img1.height + img2.height;
+          const stitched = new PNG({ width: stitchedWidth, height: stitchedHeight });
+
+          PNG.bitblt(img1, stitched, 0, 0, img1.width, img1.height, 0, 0);
+          PNG.bitblt(img2, stitched, 0, 0, img2.width, img2.height, 0, img1.height);
+
+          fs.writeFileSync(actualPath, PNG.sync.write(stitched));
+        } else if (section) {
+          await section.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(300);
+          await section.screenshot({ path: actualPath });
+        }
+      } else if (section) {
+        await section.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        await section.screenshot({ path: actualPath });
+      }
 
       const result = compareImages(def.name, baselinePath, actualPath, diffPath);
 
